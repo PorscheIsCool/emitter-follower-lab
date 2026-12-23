@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emitter follower lab bench</title>
+<meta name="description" content="Interactive emitter follower: bias, voltage gain, input and output impedance, and a CE amplifier cascade, solved step by step.">
+<style>
+:root{--paper:#fff;--bench:#e6edf2;--ink:#17263a;--soft:#526478;--line:#b9c7d3;--body:#a9d0e2;--vin:#b85c00;--vout:#1d5fbf;--bad:#a3182b;
+--ui:"Segoe UI","Helvetica Neue","Noto Sans",Arial,sans-serif;--head:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--ui);color-scheme:light}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.15;margin:0}
+h1{font-size:2.3rem}h2{font-size:1.65rem;margin-bottom:6px}h3{font-size:1.15rem}
+p{max-width:70ch;margin:.4em 0 1em}
+.bench{background:var(--bench);padding:26px 0 30px}
+.bench header p{color:var(--soft);margin-bottom:14px}
+section{padding:44px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--ui);fill:var(--ink);font-size:14px}
+.wire{stroke:var(--ink);stroke-width:1.8;fill:none}
+.part{cursor:pointer;outline:none}
+.part .halo{fill:transparent}
+.part:hover .halo,.part.on .halo{fill:#fff}
+.part:focus-visible .halo{fill:#fff;stroke:var(--vout);stroke-width:2.5}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px;margin-top:10px}
+.ctl{padding:5px 8px;border-left:4px solid transparent}
+.ctl.on{border-color:var(--ink);background:#fff}
+.ctl label{display:flex;justify-content:space-between;font-size:.95rem}
+output{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ink);height:26px;margin:0}
+button{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--ink);padding:7px 14px;cursor:pointer;min-height:40px}
+button:hover{background:var(--bench)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--vout);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.read{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+.read th{text-align:left;font-weight:400}.read td{text-align:right;font-weight:600;font-size:1.2rem}
+.read th,.read td{padding:5px 0;border-bottom:1px solid var(--line)}
+.key{display:flex;gap:18px;font-size:.92rem;margin-top:6px;flex-wrap:wrap}
+.key i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
+.msg{min-height:1.5em;font-size:.95rem;margin:.5em 0 0}.msg.bad{color:var(--bad);font-weight:600}
+.steps{list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:2px solid var(--ink);background:var(--bench);padding-left:12px;padding-right:12px}
+.steps .m{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.steps .r{color:var(--soft);font-size:.88rem;text-align:right}
+math{font-size:1.2rem}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.half>*{min-width:0}
+.meter{position:relative;height:26px;background:var(--bench);margin:8px 0 4px}
+.meter b{position:absolute;inset:0 auto 0 0;background:var(--vout)}
+.meter u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.scroll{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.data td,.data tbody th{white-space:nowrap}
+.steps .r:empty{display:none}
+.data th,.data td{padding:9px 14px 9px 0;text-align:right;border-bottom:1px solid var(--line)}
+.data th:first-child{text-align:left;font-weight:400}
+.data thead th{border-bottom:2px solid var(--ink);font-weight:600;vertical-align:bottom}
+.data input{font:inherit;width:6.5em;text-align:right;padding:6px;border:1.5px solid var(--soft);background:#fff;color:var(--ink)}
+.note .m{overflow-x:auto;overflow-y:hidden;padding:4px 0 12px}
+.note{border-left:5px solid var(--vin);padding:4px 0 4px 18px;margin:26px 0 0}
+#tip{font-size:.92rem;min-height:1.5em}
+footer{margin:50px 0 34px;padding-top:14px;border-top:1px solid var(--line);color:var(--soft);font-size:.92rem}
+@media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}h1{font-size:1.85rem}}
+@media(max-width:480px){.controls{grid-template-columns:1fr}math{font-size:.95rem}.wrap{padding:0 14px}.steps li{grid-template-columns:minmax(0,1fr)}.steps .r{text-align:left}}
+@media print{.bench{background:none}button,input[type=range]{display:none}}
+</style>
+</head>
+<body>
+<div class="bench"><div class="wrap">
+<header><h1>Emitter follower lab bench</h1>
+<p>Change a component. The color bands, waveforms and every line of the solution follow.</p></header>
+<div class="two">
+<div>
+  <svg id="sch" viewBox="0 0 640 372" role="group" aria-label="Emitter follower circuit. Resistors can be selected."></svg>
+  <div class="controls" id="controls"></div>
+  <div class="row"><button id="reset">Reset to lab values</button></div>
+</div>
+<div>
+  <svg id="scope" viewBox="0 0 500 320" role="img" aria-label="Input and output voltage waveforms"></svg>
+  <div class="key"><span><i style="background:var(--vin)"></i>v<sub>in</sub></span><span><i style="background:var(--vout)"></i>v<sub>out</sub></span><span id="scale"></span></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <table class="read"><tbody>
+  <tr><th>Voltage gain A<sub>V</sub></th><td id="oAv"></td></tr>
+  <tr><th>Input impedance z<sub>in</sub></th><td id="oZin"></td></tr>
+  <tr><th>Output impedance z<sub>out</sub></th><td id="oZout"></td></tr>
+  <tr><th>v<sub>out</sub></th><td id="oVout"></td></tr></tbody></table>
+</div></div></div></div>
+
+<main class="wrap">
+<section><h2>Step-by-step solution</h2>
+<div class="row" role="tablist" aria-label="Quantity to solve" id="tabs">
+<button role="tab" data-t="av" aria-selected="true" aria-controls="steps">Voltage gain</button>
+<button role="tab" data-t="zin" aria-selected="false" aria-controls="steps">Input impedance</button>
+<button role="tab" data-t="zout" aria-selected="false" aria-controls="steps">Output impedance</button></div>
+<ol class="steps" id="steps" role="tabpanel"></ol></section>
+
+<section><h2>Measure the impedances</h2>
+<p>Turn the variable resistor until the voltage reaches the black mark. These use the circuit on the bench above.</p>
+<div class="half" id="meas"></div></section>
+
+<section><h2>CE amplifier with emitter follower</h2>
+<p>The Figure 4 circuit with β = 323.5. Move the load to see why the follower is needed, and where it stops working.</p>
+<div class="two"><div>
+<svg id="chart" viewBox="0 0 640 372" role="img" aria-label="Voltage gain against load resistance, with and without emitter follower. Values are in the table below."></svg>
+<div class="key"><span><i style="background:var(--vout)"></i>With follower</span><span><i style="background:var(--vin)"></i>Without follower</span><span>Lines: theory. Dots: measured.</span></div>
+<div id="tip"></div></div>
+<div><div class="ctl"><label for="cRL"><span>Load R<sub>L</sub></span><output id="cRLo"></output></label><input type="range" id="cRL" min="1" max="4" step="0.01" value="3"></div>
+<div class="row" id="loads"></div>
+<svg id="cscope" viewBox="0 0 500 320" role="img" aria-label="Cascade output waveform"></svg>
+<p class="msg" id="cmsg" aria-live="polite"></p></div></div>
+<ol class="steps" id="csteps"></ol>
+<div class="scroll" style="margin-top:24px"><table class="data" id="ctab"></table></div></section>
+
+<section><h2>Measured against theory</h2>
+<p>Values from the report. Type your own measurements to recalculate the error.</p>
+<div class="scroll"><table class="data"><thead><tr><th>Quantity, at lab values</th><th>Theory</th><th>Measured</th><th>Error</th></tr></thead><tbody id="rep"></tbody></table></div>
+<div class="note"><h3>Check the 248 mV reading</h3>
+<p>With R<sub>G</sub> = 2.25 kΩ and no load, the report has v<sub>out0</sub> = 248 mVpp. The circuit equations give about three times that:</p>
+<div id="chk"></div>
+<p>The z<sub>out</sub> method uses a small voltage drop, so resolution matters too. If the oscilloscope steps by 4 mV, reading 236 ± 4 mV with R = 19 × 21.368 = 406 Ω gives:</p>
+<div id="chk2"></div></div></section>
+<footer>Based on Lab work 6, Emitter Follower. Model: V<sub>BE</sub> = 0.7 V, V<sub>T</sub> = 26 mV, midband (capacitors are AC shorts), DC base current ignored. Clipping limits are estimates.</footer>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+/* ---------- circuit equations ---------- */
+const VBE=.7,VT=.026,VSAT=.2;
+const LAB={R1:10e3,R2:22e3,RE:1e3,RL:1e3,RG:50,beta:323.5,VCC:6,vg:1.04};
+const par=(...r)=>1/r.reduce((s,x)=>s+1/x,0);
+function solve(c){
+  const VBB=c.R2/(c.R1+c.R2)*c.VCC, IE=(VBB-VBE)/c.RE, on=IE>0, VE=on?IE*c.RE:0;
+  const rp=on?VT/IE:Infinity, re=par(c.RE,c.RL), Av=on?re/(rp+re):0;
+  const zb=c.beta*(rp+re), RB=par(c.R1,c.R2), zin=on?par(RB,zb):RB;
+  const rs=par(c.RG,RB), inner=rp+rs/c.beta, zout=on?par(c.RE,inner):c.RE;
+  const vin=c.vg*zin/(zin+c.RG), vout=vin*Av;
+  // most the output can move from its rest point (peak volts)
+  const neg=on?IE*re:0, pos=Math.max(0,c.VCC-VSAT-VE);
+  return{VBB,IE,on,VE,rp,re,Av,zb,RB,zin,rs,inner,zout,vin,vout,neg,pos};
+}
+const CE={R1:47e3,R2:22e3,RE:1e3,RC:2200,RE2:1e3,VCC:6,beta:323.5,vin:1.04/221};
+function cascade(RL){
+  const c=CE,VBB=c.R2/(c.R1+c.R2)*c.VCC,I1=(VBB-VBE)/c.RE,rp1=VT/I1,VC=c.VCC-I1*c.RC;
+  const I2=(VC-VBE)/c.RE2,rp2=VT/I2,re=par(c.RE2,RL),zin2=c.beta*(rp2+re),rc=par(c.RC,zin2);
+  const A1=rc/rp1,A2=re/(rp2+re),A=A1*A2,bare=par(c.RC,RL)/rp1,vout=A*c.vin,lim=2*I2*re;
+  return{VBB,I1,rp1,VC,I2,rp2,re,zin2,rc,A1,A2,A,bare,vout,lim,neg:I2*re,pos:c.VCC-VSAT-(VC-VBE)};
+}
+/* ---------- formatting ---------- */
+const sig=(x,n=4)=>{if(!isFinite(x))return"∞";if(!x)return"0";const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x))));return x.toFixed(Math.min(d,6))};
+const ohm=(x,n=4)=>!isFinite(x)?"∞ Ω":x>=1e3?sig(x/1e3,n)+" kΩ":sig(x,n)+" Ω";
+const short=x=>x>=1e3?+(x/1e3).toPrecision(3)+" kΩ":+x.toPrecision(3)+" Ω";
+const volt=x=>x<1?sig(x*1e3,4)+" mV":sig(x,4)+" V";
+/* ---------- MathML ---------- */
+const NAMES={R1:["R","1"],R2:["R","2"],RE:["R","E"],RL:["R","L"],RG:["R","G"],RC:["R","C"],VBB:["V","BB"],VCC:["V","CC"],VBE:["V","BE"],VC:["V","C"],IE:["I","E"],I1:["I","E1"],I2:["I","E2"],re:["r","e"],AV:["A","V"],A1:["A","1"],A2:["A","2"],zin:["z","in"],zout:["z","out"],zin2:["z","in2"],vin:["v","in"],vout:["v","out"],vin0:["v","in0"],vout0:["v","out0"],vg:["v","g"]};
+const pr=s=>`<msubsup><mi>r</mi><mi mathvariant="normal">e${s||""}</mi><mo>′</mo></msubsup>`;
+const v=k=>k==="rp"?pr():k==="rp1"?pr(1):k==="rp2"?pr(2):k==="b"?"<mi>β</mi>":k==="R"||k==="P"?`<mi>${k}</mi>`:`<msub><mi>${NAMES[k][0]}</mi><mi mathvariant="normal">${NAMES[k][1]}</mi></msub>`;
+const n=x=>`<mn>${x}</mn>`,u=s=>{const i=s.lastIndexOf(" ");return i<0?n(s):n(s.slice(0,i))+`<mspace width=".2em"/><mi mathvariant="normal">${s.slice(i+1)}</mi>`};
+const o=s=>`<mo>${s}</mo>`,EQ=o("="),PL=o("+"),MI=o("−"),TI=o("×"),PA=o("∥"),pa=s=>`<mrow><mo>(</mo>${s}<mo>)</mo></mrow>`;
+const fr=(a,b)=>`<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`,M=s=>`<math displaystyle="true"><mrow>${s}</mrow></math>`;
+const list=(el,rows)=>el.innerHTML=rows.map(([m,r])=>`<li><div class="m">${M(m)}</div><div class="r">${r||""}</div></li>`).join("");
+/* ---------- bench state ---------- */
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+const e12=(a,b)=>{const L=[];for(let d=1;d<=5;d++)for(const m of E12){const x=+(m*10**d).toPrecision(2);if(x>=a&&x<=b)L.push(x)}return L};
+const range=(a,b,s)=>Array.from({length:Math.round((b-a)/s)+1},(_,i)=>+(a+i*s).toFixed(3));
+const CTL={
+ R1:["R<sub>1</sub>",e12(1e3,1e5),short],R2:["R<sub>2</sub>",e12(1e3,1e5),short],
+ RE:["R<sub>E</sub>",e12(100,1e4),short],RL:["R<sub>L</sub>",e12(10,1e5),short],
+ RG:["Source R<sub>G</sub>",[10,50,100,220,470,1000,2250,4700,10000],short],
+ beta:["β",[50,75,100,150,200,250,300,323.5,350,400,500],x=>""+x],
+ VCC:["V<sub>CC</sub>",range(3,15,.5),x=>x+" V"],vg:["Source v<sub>g</sub>",range(.1,8,.02),x=>x.toFixed(2)+" Vpp"]};
+let S={...LAB},tab="av",sel="RL";
+$("controls").innerHTML=Object.entries(CTL).map(([k,[l,a]])=>`<div class="ctl" id="w-${k}"><label for="c-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="c-${k}" min="0" max="${a.length-1}" step="1"></div>`).join("");
+for(const k in CTL){const i=$("c-"+k);i.oninput=()=>{S[k]=CTL[k][1][+i.value];sel=k;draw()};i.onfocus=()=>{sel=k;mark()}}
+$("reset").onclick=()=>{S={...LAB};draw()};
+function mark(){for(const k in CTL)$("w-"+k).classList.toggle("on",k===sel);document.querySelectorAll(".part").forEach(p=>p.classList.toggle("on",p.dataset.k===sel))}
+/* ---------- schematic ---------- */
+const BAND=["#1b1b1b","#7a4321","#d12b2b","#f07f1b","#f4cf22","#2f8f46","#2459c4","#7d3fa8","#8a8f94","#ffffff"];
+function res(k,x,y1,y2,left){
+  const c=(y1+y2)/2,h=62,t=c-h/2,val=S[k],e=Math.floor(Math.log10(val)+1e-9)-1,d=Math.round(val/10**e);
+  const bands=[BAND[Math.floor(d/10)],BAND[d%10],BAND[e],"#b8912f"].map((f,i)=>`<rect x="${x-12}" y="${t+[8,20,32,49][i]}" width="24" height="7" fill="${f}"/>`).join("");
+  const tx=left?x-22:x+22,an=left?"end":"start",sub=k[1];
+  return`<g class="part" data-k="${k}" tabindex="0" role="button" aria-label="${k}, ${short(val)}. Select its control."><rect class="halo" x="${left?x-94:x-20}" y="${t-8}" width="114" height="${h+16}"/><path class="wire" d="M${x} ${y1}V${y2}"/><rect x="${x-12}" y="${t}" width="24" height="${h}" rx="6" fill="#a9d0e2" stroke="#17263a" stroke-width="1.5"/>${bands}<text x="${tx}" y="${c-3}" text-anchor="${an}" font-style="italic">R<tspan font-size="10" dy="4">${sub}</tspan></text><text x="${tx}" y="${c+18}" text-anchor="${an}" style="font-weight:600">${short(val)}</text></g>`;
+}
+const gnd=(x,y)=>`<path class="wire" d="M${x-13} ${y}h26M${x-8} ${y+5}h16M${x-3} ${y+10}h6"/>`,dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#17263a"/>`;
+const cap=(x,y)=>`<path class="wire" stroke-width="3" d="M${x-4} ${y-12}v24M${x+4} ${y-12}v24"/>`;
+function schematic(r){
+  const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+  $("sch").innerHTML=`<path class="wire" d="M250 36H490M400 36V140L352 168M250 180H352M352 192L400 220V235M400 235H481M489 235H550M250 180H184M176 180H140M92 180H50V222M50 278V330"/>
+  ${res("R1",250,36,180,true)}${res("R2",250,180,330,true)}${res("RE",400,235,342,true)}${res("RL",550,235,342,false)}
+  <path class="wire" style="stroke-width:4" d="M352 152V208"/><path d="M394 216.500l-13 -1.500 6 -10z" fill="#17263a"/>
+  <rect x="92" y="170" width="48" height="20" fill="#fff" stroke="#17263a" stroke-width="1.5"/>
+  <text x="116" y="160" text-anchor="middle"><tspan font-style="italic">R</tspan><tspan font-size="10" dy="4">G</tspan><tspan dy="-4" dx="4" style="font-weight:600">${short(S.RG)}</tspan></text>
+  <circle cx="50" cy="250" r="28" fill="#fff" stroke="#17263a" stroke-width="1.8"/><path class="wire" style="stroke:var(--vin);stroke-width:2.5" d="M34 250q8 -20 16 0t16 0"/>
+  <text x="86" y="246" font-style="italic">v<tspan font-size="10" dy="4">g</tspan></text><text x="86" y="265" style="font-weight:600">${S.vg.toFixed(2)} Vpp</text>
+  ${cap(180,180)}${cap(485,235)}<text x="180" y="212" text-anchor="middle" font-size="12">10 µF</text><text x="485" y="266" text-anchor="middle" font-size="12">470 µF</text>
+  ${gnd(50,330)}${gnd(250,330)}${gnd(400,342)}${gnd(550,342)}${dot(250,180)}${dot(400,235)}${dot(250,36)}${dot(400,36)}
+  <circle cx="494" cy="36" r="4" fill="#fff" stroke="#17263a" stroke-width="1.6"/><text x="506" y="41" style="font-weight:600">+${S.VCC} V</text>
+  <text x="412" y="180">2SC1815</text><text x="262" y="171">${r.VBB.toFixed(2)} V</text><text x="408" y="226">${r.VE.toFixed(2)} V</text>
+  <circle cx="550" cy="235" r="5" fill="var(--vout)"/><text x="562" y="232" font-style="italic">v<tspan font-size="10" dy="4">out</tspan></text>`;
+  document.querySelectorAll(".part").forEach(p=>{const go=()=>{sel=p.dataset.k;mark();$("c-"+sel).focus({preventScroll:false})};p.onclick=go;p.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  if(f){const p=document.querySelector(`.part[data-k="${f}"]`);p&&p.focus()}
+}
+/* ---------- oscilloscope: traces = [{pk,neg,pos,color,width,dash}] ---------- */
+function scope(id,tr){
+  const mx=Math.max(...tr.map(t=>t.pk),1e-6);let div=1e-4;
+  for(let e=-4,ok=0;!ok&&e<3;e++)for(const m of[1,2,5])if(m*10**e*3.5>=mx){div=m*10**e;ok=1;break}
+  let g="";for(let i=0;i<=10;i++)g+=`M${i*50} 0V320`;for(let i=0;i<=8;i++)g+=`M0 ${i*40}H500`;
+  $(id).innerHTML=`<rect width="500" height="320" fill="#fff"/><path d="${g}" stroke="#d3dde5" fill="none"/><path d="M0 160H500M250 0V320" stroke="#8fa1b1" fill="none"/>`+tr.map(t=>{
+    let d="";for(let i=0;i<=250;i++){const y=Math.min(t.pos,Math.max(-t.neg,t.pk*Math.sin(i/250*4*Math.PI)));d+=(i?"L":"M")+i*2+" "+(160-y/div*40).toFixed(1)}
+    return`<path d="${d}" fill="none" stroke="${t.color}" stroke-width="${t.w}" ${t.dash?'stroke-dasharray="6 5"':""} stroke-linejoin="round"/>`}).join("");
+  return volt(div).replace(/\.0+ /," ")+" per division";
+}
+/* ---------- solutions ---------- */
+const ma=x=>sig(x*1e3)+" mA";
+function solution(r){
+  const c=S,bias=[
+   [v("VBB")+EQ+fr(v("R2"),v("R1")+PL+v("R2"))+v("VCC")+EQ+fr(u(short(c.R2)),u(short(c.R1))+PL+u(short(c.R2)))+TI+u(c.VCC+" V")+EQ+u(sig(r.VBB)+" V"),"Eq. 8"],
+   [v("IE")+EQ+fr(v("VBB")+MI+v("VBE"),v("RE"))+EQ+fr(n(sig(r.VBB))+MI+n("0.7"),u(short(c.RE)))+EQ+u(ma(r.IE)),"Eq. 7"]];
+  if(!r.on)return[...bias,[v("IE")+o("≤")+n(0)+`<mspace width=".8em"/><mtext>so the transistor is off and the AC model does not apply</mtext>`,"Raise R₂ or lower R₁"]];
+  const rows=[...bias,[v("rp")+EQ+fr(u("26 mV"),v("IE"))+EQ+fr(u("26 mV"),u(ma(r.IE)))+EQ+u(ohm(r.rp)),"Eq. 6"]];
+  const re=[v("re")+EQ+v("RE")+PA+v("RL")+EQ+fr(u(short(c.RE))+TI+u(short(c.RL)),u(short(c.RE))+PL+u(short(c.RL)))+EQ+u(ohm(r.re)),"Eq. 1"];
+  if(tab==="av")return[...rows,re,[v("AV")+EQ+fr(v("re"),v("rp")+PL+v("re"))+EQ+fr(n(sig(r.re)),n(sig(r.rp))+PL+n(sig(r.re)))+EQ+n(sig(r.Av)),"Eq. 2"]];
+  if(tab==="zin")return[...rows,re,
+   [v("b")+pa(v("rp")+PL+v("re"))+EQ+n(c.beta)+TI+pa(n(sig(r.rp))+PL+n(sig(r.re)))+EQ+u(ohm(r.zb)),"Looking into the base"],
+   [v("R1")+PA+v("R2")+EQ+fr(u(short(c.R1))+TI+u(short(c.R2)),u(short(c.R1))+PL+u(short(c.R2)))+EQ+u(ohm(r.RB)),""],
+   [v("zin")+EQ+u(ohm(r.RB))+PA+u(ohm(r.zb))+EQ+u(ohm(r.zin)),"Eq. 3"]];
+  return[...rows,
+   [v("RG")+PA+v("R1")+PA+v("R2")+EQ+u(short(c.RG))+PA+u(ohm(r.RB))+EQ+u(ohm(r.rs)),""],
+   [v("rp")+PL+fr(v("RG")+PA+v("R1")+PA+v("R2"),v("b"))+EQ+n(sig(r.rp))+PL+fr(n(sig(r.rs)),n(c.beta))+EQ+u(ohm(r.inner)),"Looking into the emitter"],
+   [v("zout")+EQ+v("RE")+PA+u(ohm(r.inner))+EQ+u(short(c.RE))+PA+u(ohm(r.inner))+EQ+u(ohm(r.zout)),"Eq. 4"]];
+}
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$("tabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));list($("steps"),solution(solve(S)))};
+/* ---------- virtual measurements ---------- */
+$("meas").innerHTML=[["zi","Input impedance: halve v<sub>in</sub>","R in series with the source",2,5,2.3],["zo","Output impedance: drop v<sub>out</sub> by 5%","R in place of R<sub>L</sub>",0.5,5,4.5]].map(([k,h,l,a,b,x])=>`<div><h3>${h}</h3><div class="ctl" style="padding-left:0;border:0;margin-top:10px"><label for="${k}"><span>${l}</span><output id="${k}R"></output></label><input type="range" id="${k}" min="${a}" max="${b}" step="0.001" value="${x}"></div><div class="meter"><b id="${k}B"></b><u style="left:${k==="zi"?50:95}%"></u></div><div id="${k}V"></div><p class="msg" id="${k}M" aria-live="polite"></p><ol class="steps" id="${k}S"></ol></div>`).join("");
+list($("ziS"),[[fr(v("vin"),v("vin0"))+EQ+fr(v("zin"),v("zin")+PL+v("R"))+EQ+fr(n(1),n(2)),"Voltage divider"],[n(2)+v("zin")+EQ+v("zin")+PL+v("R"),""],[v("zin")+EQ+v("R"),""]]);
+list($("zoS"),[[fr(v("vout"),v("vout0"))+EQ+fr(v("R"),v("R")+PL+v("zout"))+EQ+n("0.95"),"Voltage divider"],[v("R")+EQ+n("0.95")+v("R")+PL+n("0.95")+v("zout"),""],[v("zout")+EQ+fr(n("0.05"),n("0.95"))+v("R")+EQ+fr(v("R"),n(19)),"Eq. 9"]]);
+function measure(){
+  const r=solve(S);
+  for(const k of["zi","zo"]){
+    const R=10**+$(k).value,i=k==="zi",z=i?r.zin:r.zout,q=i?z/(z+R):R/(R+z),t=i?.5:.95,near=i?.004:.0006;
+    $(k+"R").textContent=ohm(R);$(k+"B").style.width=q*100+"%";
+    $(k+"V").innerHTML=`${i?"v<sub>in</sub> / v<sub>in0</sub>":"v<sub>out</sub> / v<sub>out0</sub>"} = <strong>${q.toFixed(3)}</strong>, target ${t.toFixed(3)}`;
+    $(k+"M").innerHTML=!r.on?"The transistor is off. Restore the bias first.":Math.abs(q-t)<=near?`<strong>On target.</strong> ${i?`z<sub>in</sub> = R = ${ohm(R,3)}`:`z<sub>out</sub> = ${ohm(R,3)} / 19 = ${ohm(R/19,3)}`}. The formula gives ${ohm(z,3)}.`:(i?q>t:q>t)?(i?"Too high: increase R.":"Too high: decrease R."):(i?"Too low: decrease R.":"Too low: increase R.");
+  }}
+$("zi").oninput=$("zo").oninput=measure;
+/* ---------- draw bench ---------- */
+function draw(){
+  const r=solve(S);
+  for(const k in CTL){const a=CTL[k][1],i=$("c-"+k);i.value=a.reduce((b,x,j)=>Math.abs(x-S[k])<Math.abs(a[b]-S[k])?j:b,0);$("o-"+k).textContent=CTL[k][2](S[k]);i.setAttribute("aria-valuetext",CTL[k][2](S[k]))}
+  schematic(r);mark();
+  $("scale").textContent=scope("scope",[{pk:r.vin/2,neg:1e9,pos:1e9,color:"var(--vin)",w:8},{pk:r.vout/2,neg:r.neg,pos:r.pos,color:"var(--vout)",w:2.5}]);
+  const pk=r.vout/2,clip=r.on&&(pk>r.neg||pk>r.pos);
+  $("msg").className="msg"+(clip||!r.on?" bad":"");
+  $("msg").textContent=!r.on?"Transistor off: the base voltage is not above 0.7 V.":pk>r.neg?`Clipped at the bottom: the emitter can only pull ${volt(r.neg)} below rest.`:clip?`Clipped at the top: only ${volt(r.pos)} left before saturation.`:"No clipping.";
+  $("oAv").textContent=r.on?sig(r.Av):"off";$("oZin").textContent=r.on?ohm(r.zin):"off";$("oZout").textContent=r.on?ohm(r.zout):"off";
+  const pp=Math.min(pk,r.neg)+Math.min(pk,r.pos);$("oVout").textContent=r.on?(pp<1?sig(pp*1e3)+" mVpp":sig(pp)+" Vpp"):"off";
+  list($("steps"),solution(r));measure();
+}
+/* ---------- cascade ---------- */
+const DATA=[[100,400,85,5.732],[1000,452,96.05,33.97],[10000,456,96.9,84.926]];
+$("loads").innerHTML=[10,100,1000,10000].map(x=>`<button data-r="${x}">${short(x)}</button>`).join("");
+$("loads").onclick=e=>{const r=+e.target.dataset.r;if(r){$("cRL").value=Math.log10(r);casc()}};
+const X=l=>50+(l-1)/3*570,Y=g=>330-g/110*310;
+function casc(){
+  const l=+$("cRL").value,RL=10**l,c=cascade(RL);
+  $("cRLo").textContent=ohm(RL,3);[...$("loads").children].forEach(b=>b.setAttribute("aria-pressed",Math.abs(Math.log10(b.dataset.r)-l)<.004));
+  const line=k=>{let d="";for(let i=0;i<=120;i++){const q=1+i/40;d+=(i?"L":"M")+X(q).toFixed(1)+" "+Y(cascade(10**q)[k]).toFixed(1)}return d};
+  let g="";for(const y of[0,25,50,75,100])g+=`<path d="M50 ${Y(y)}H620" stroke="#d3dde5"/><text x="42" y="${Y(y)+5}" text-anchor="end">${y}</text>`;
+  for(const q of[1,2,3,4])g+=`<text x="${X(q)}" y="350" text-anchor="${q===4?"end":"middle"}">${short(10**q)}</text>`;
+  const dots=DATA.map(([R,,a,b])=>[[a,"var(--vout)"],[b,"var(--vin)"]].map(([y,f])=>`<circle cx="${X(Math.log10(R))}" cy="${Y(y)}" r="5.500" fill="${f}" stroke="#fff" stroke-width="2"/>`).join("")).join("");
+  $("chart").innerHTML=g+`<text x="335" y="369" text-anchor="middle">Load resistance</text><text x="50" y="12">Voltage gain</text><path d="M${X(l)} 20V330" stroke="#526478" stroke-dasharray="4 4"/><path d="${line("A")}" stroke="var(--vout)" stroke-width="2.5" fill="none"/><path d="${line("bare")}" stroke="var(--vin)" stroke-width="2.5" fill="none"/>${dots}`;
+  $("tip").innerHTML=`At ${ohm(RL,3)}: gain <strong>${sig(c.A,3)}</strong> with the follower, <strong>${sig(c.bare,3)}</strong> without.`;
+  const clip=c.vout>c.lim;
+  const sc=scope("cscope",[...(clip?[{pk:c.vout/2,neg:1e9,pos:1e9,color:"#8fa1b1",w:2,dash:1}]:[]),{pk:c.vout/2,neg:c.neg,pos:c.pos,color:"var(--vout)",w:2.5}]);
+  $("cmsg").className="msg"+(clip?" bad":"");
+  $("cmsg").textContent=(clip?`Clipped: the follower can only pull ${volt(c.neg)} below rest at this load, but the signal needs ${volt(c.vout/2)}. The dashed line is the unclipped signal. `:"No clipping. ")+sc+".";
+  const rows=[
+   [v("rp1")+EQ+fr(u("26 mV"),v("I1"))+EQ+fr(u("26 mV"),u(ma(c.I1)))+EQ+u(ohm(c.rp1)),"CE stage"],
+   [v("VC")+EQ+v("VCC")+MI+v("I1")+v("RC")+EQ+n(6)+MI+n(sig(c.I1*1e3))+TI+n("2.2")+EQ+u(sig(c.VC)+" V"),""],
+   [v("rp2")+EQ+fr(u("26 mV"),pa(v("VC")+MI+v("VBE"))+o("/")+v("RE"))+EQ+fr(u("26 mV"),u(ma(c.I2)))+EQ+u(ohm(c.rp2)),"Follower"],
+   [v("zin2")+EQ+v("b")+pa(v("rp2")+PL+v("RE")+PA+v("RL"))+EQ+n("323.5")+TI+pa(n(sig(c.rp2))+PL+n(sig(c.re)))+EQ+u(ohm(c.zin2)),"Eq. 3, seen by the CE stage"],
+   [v("A1")+EQ+fr(v("RC")+PA+v("zin2"),v("rp1"))+EQ+fr(n(sig(c.rc)),n(sig(c.rp1)))+EQ+n(sig(c.A1)),"Magnitude"],
+   [v("A2")+EQ+fr(n(sig(c.re)),n(sig(c.rp2))+PL+n(sig(c.re)))+EQ+n(sig(c.A2)),"Eq. 2"],
+   [v("AV")+EQ+v("A1")+v("A2")+EQ+n(sig(c.A1))+TI+n(sig(c.A2))+EQ+n(sig(c.A)),clip?"Small-signal value; real output is clipped":""]];
+  list($("csteps"),rows);
+}
+$("cRL").oninput=casc;
+$("chart").onpointermove=e=>{if(e.pointerType==="mouse"&&!e.buttons)return;const b=$("chart").getBoundingClientRect(),q=1+((e.clientX-b.left)/b.width*640-50)/570*3;$("cRL").value=Math.min(4,Math.max(1,q));casc()};
+$("chart").onpointerdown=e=>$("chart").onpointermove({pointerType:"x",clientX:e.clientX});
+$("ctab").innerHTML=`<thead><tr><th>Load</th><th>v<sub>out</sub> measured</th><th>P = v<sub>out</sub>² / 8R<sub>L</sub></th><th>Gain with follower,<br>theory</th><th>Gain with follower,<br>measured</th><th>Gain without,<br>theory</th><th>Gain without,<br>measured</th></tr></thead><tbody>`+DATA.map(([R,vo,a,b])=>{const c=cascade(R);return`<tr><th scope="row">${short(R)}</th><td>${vo} mVpp</td><td>${sig((vo/1e3)**2/8/R*1e6)} µW</td><td>${sig(c.A)}</td><td>${a}</td><td>${sig(c.bare)}</td><td>${b}</td></tr>`}).join("")+"</tbody>";
+/* ---------- report comparison ---------- */
+const L=solve(LAB),L2=solve({...LAB,RG:2250});
+const REP=[["Voltage gain A<sub>V</sub>",L.Av,1,""],["z<sub>in</sub>",L.zin/1e3,7.1,"kΩ"],["z<sub>out</sub>, R<sub>G</sub> = 50 Ω",L.zout,11.105,"Ω"],["z<sub>out</sub>, R<sub>G</sub> = 2.25 kΩ",L2.zout,21.368,"Ω"]];
+$("rep").innerHTML=REP.map(([l,t,m,un],i)=>`<tr><th scope="row"><label for="m${i}">${l}</label></th><td>${t.toFixed(3)} ${un}</td><td><input id="m${i}" type="number" step="any" min="0" value="${m}"> ${un}</td><td id="e${i}"></td></tr>`).join("");
+REP.forEach((q,i)=>{const f=()=>{const x=$("m"+i).value,e=(x-q[1])/q[1]*100;$("e"+i).textContent=x===""?"Enter a value":(e>=0?"+":"−")+Math.abs(e).toFixed(1)+" %"};$("m"+i).oninput=f;f()});
+{const o1=solve({...LAB,RG:2250,RL:1e12});
+$("chk").className=$("chk2").className="m scroll";
+$("chk").innerHTML=M(v("vout0")+EQ+v("vg")+TI+fr(v("zin"),v("zin")+PL+v("RG"))+TI+v("AV")+EQ+n(1040)+TI+fr(n(sig(o1.zin)),n(sig(o1.zin))+PL+n(2250))+TI+n(sig(o1.Av))+EQ+u(sig(o1.vout*1e3,3)+" mVpp"));
+const z=x=>406*(248/x-1);
+$("chk2").innerHTML=M(v("zout")+EQ+v("R")+pa(fr(v("vout0"),v("vout"))+MI+n(1))+EQ+n(406)+pa(fr(n(248),n("236 ± 4"))+MI+n(1))+EQ+u(sig(z(240),3)+" Ω")+`<mtext>&nbsp;to&nbsp;</mtext>`+u(sig(z(232),3)+" Ω"));}
+draw();casc();
+</script>
+</body>
+</html>

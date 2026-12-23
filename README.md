@@ -11,10 +11,10 @@ To install it or publish it on GitHub Pages, see [INSTALL.md](INSTALL.md).
 | Section | Use it to |
 |---|---|
 | Lab bench | Set R1, R2, RE, RL, RG, β, VCC and the source voltage. Resistors show their real color bands. |
+| Your report values | Fill in Tables 1 to 4 and get the percentage error. |
 | Step-by-step solution | See AV, zin and zout solved line by line with your values. |
 | Measure the impedances | Repeat procedures 4.2 and 4.3 with a virtual variable resistor. |
 | CE amplifier with emitter follower | Compare gain with and without the follower from 10 Ω to 10 kΩ, and see clipping. |
-| Measured against theory | Enter measurements and get the percentage error. |
 
 ## Equations
 
@@ -30,16 +30,17 @@ zin  = R1 // R2 // β(re' + re)
 zout = RE // (re' + (RG // R1 // R2) / β)
 ```
 
-## Check values
+## Entering your values
 
-With the lab values (R1 = 10 kΩ, R2 = 22 kΩ, RE = RL = 1 kΩ, VCC = 6 V, β = 323.5):
+No results are included. Every measurement box starts empty.
 
-| Quantity | Theory | Measured | Error |
-|---|---:|---:|---:|
-| AV | 0.985 | 1 | +1.5 % |
-| zin | 6.599 kΩ | 7.1 kΩ | +7.6 % |
-| zout, RG = 50 Ω | 7.685 Ω | 11.105 Ω | +44.5 % |
-| zout, RG = 2.25 kΩ | 12.669 Ω | 21.368 Ω | +68.7 % |
+1. Enter the last two digits of your student ID. The page sets vs = 0.90 + digits/100 Vpp.
+2. Enter the β you measured last week.
+3. Fill in Tables 1 to 4 one box at a time. Press Enter to go to the next box.
+
+Theory, targets, zout = R/19, power, gain and error are calculated as you type. Until you enter your own vs and β, the lab bench uses the examples 1.00 Vpp and β = 100.
+
+Values are saved only in your own browser. They are not uploaded to GitHub, and other visitors see empty tables.
 
 ## Model limits
 

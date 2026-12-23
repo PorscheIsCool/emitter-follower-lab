@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emitter follower lab bench</title>
+<title>Emitter follower lab report</title>
 <meta name="description" content="Interactive emitter follower: bias, voltage gain, input and output impedance, and a CE amplifier cascade, solved step by step.">
 <style>
 :root{--paper:#fff;--bench:#e6edf2;--ink:#17263a;--soft:#526478;--line:#b9c7d3;--body:#a9d0e2;--vin:#b85c00;--vout:#1d5fbf;--bad:#a3182b;
@@ -65,20 +65,42 @@ input[aria-invalid=true]{border-color:var(--bad)!important;outline-color:var(--b
 .start{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;background:var(--bench);padding:16px}
 .start label{display:grid;gap:4px}.start .m{padding-bottom:4px}
 .start input{font:inherit;width:8em;padding:7px;border:1.5px solid var(--soft);background:#fff;color:var(--ink)}
-#report h3{margin:28px 0 4px}
+.idband{background:var(--ink);color:#fff;padding:30px 0}
+.idband .start{background:none;padding:18px 0 0}
+.idband input{font:600 1.7rem var(--ui);width:9.5em;max-width:100%;border:0;padding:8px 12px}
+.idband input:focus-visible{outline-color:#7fb4ff}
+.bench{margin-top:50px}
+#report .h{margin:38px 0 4px;font-size:1.35rem}.lead{margin-top:22px}
+.beta input{font:inherit;width:6em;padding:6px;text-align:right;border:1.5px solid var(--soft);color:var(--ink);background:#fff}
+#betaTag{color:var(--soft);font-size:.88rem}
+.data td,.data tbody th{vertical-align:top}#report .data td,#report .data tbody th{line-height:1.5;padding-top:14px}#report .data input{margin-top:-7px}.data small.real{color:var(--vout);font-weight:600}
 .data small{display:block;color:var(--soft);min-height:1.4em}
 .note{max-width:70ch;border-left:5px solid var(--vin);padding:4px 0 4px 18px;margin:26px 0 0}
 #tip{font-size:.92rem;min-height:1.5em}
 footer{margin:50px 0 34px;padding-top:14px;border-top:1px solid var(--line);color:var(--soft);font-size:.92rem}
 @media(max-width:860px){.two,.half{grid-template-columns:minmax(0,1fr)}h1{font-size:1.85rem}}
 @media(max-width:480px){.controls{grid-template-columns:1fr}math{font-size:.95rem}.wrap{padding:0 14px}.steps li{grid-template-columns:minmax(0,1fr)}.steps .r{text-align:left}}
-@media print{.bench{background:none}button,input[type=range]{display:none}}
+@media print{.bench,main,button,#saved{display:none!important}.idband{background:none;color:#000;padding:0}.idband input{padding:0}.data input,.beta input{border:0;padding:0}.steps li,table{break-inside:avoid}.h{break-after:avoid}.wrap{padding:0}body{font-size:10.5pt}math{font-size:11pt}.data th,.data td{padding:6px 8px 6px 0}.data input{width:4.6em}}
 </style>
 </head>
 <body>
+<div class="idband"><div class="wrap"><h1>Emitter follower lab report</h1>
+<div class="start"><label for="sid">Student ID<input id="sid" inputmode="numeric" autocomplete="off" aria-describedby="vsEq"></label>
+<div id="vsEq" class="m" aria-live="polite"></div></div></div></div>
+<div class="wrap" id="report"><div id="sheet" hidden>
+<p class="lead"><strong>Simulated</strong> values are calculated from the circuit equations. They are not lab data. Type your own reading over one and its label changes to <strong>Measured</strong>.</p>
+<div class="row"><button id="print">Print or save as PDF</button><button id="clear">Clear ID and measurements</button></div>
+<p class="msg" id="saved" aria-live="polite"></p>
+<label class="beta" for="beta">β of your transistor <input id="beta" inputmode="decimal" autocomplete="off"> <span id="betaTag"></span></label>
+<h2 class="h">Table 1. The voltage gain</h2><div class="scroll"><table class="data" id="t1"></table></div><ol class="steps" id="p1"></ol><p id="n1"></p>
+<h2 class="h">Table 2. The input impedance</h2><div class="scroll"><table class="data" id="t2"></table></div><ol class="steps" id="p2"></ol><p id="n2"></p>
+<h2 class="h">Table 3. The output impedance</h2><div class="scroll"><table class="data" id="t3"></table></div><ol class="steps" id="p3"></ol><p id="n3"></p>
+<h2 class="h">Table 4. Voltage gains for various load resistances</h2><div class="scroll"><table class="data" id="t4"></table></div><ol class="steps" id="p4"></ol><p id="n4"></p>
+<div id="checks" aria-live="polite"></div>
+</div></div>
 <div class="bench"><div class="wrap">
-<header><h1>Emitter follower lab bench</h1>
-<p>Change a component. The color bands, waveforms and every line of the solution follow.</p><p id="using"></p></header>
+<header><h2>Lab bench</h2>
+<p>Change a component. The color bands, waveforms and every line of the solution follow.</p></header>
 <div class="two">
 <div>
   <svg id="sch" viewBox="0 0 640 372" role="group" aria-label="Emitter follower circuit. Resistors can be selected."></svg>
@@ -97,19 +119,6 @@ footer{margin:50px 0 34px;padding-top:14px;border-top:1px solid var(--line);colo
 </div></div></div></div>
 
 <main class="wrap">
-<section id="report"><h2>Your report values</h2>
-<p>Enter your own numbers one at a time. Press Enter to go to the next box. White boxes are yours; the rest is calculated.</p>
-<div class="start"><label for="sid">Last two digits of student ID<input id="sid" inputmode="numeric" maxlength="2" autocomplete="off"></label>
-<label for="beta">β measured last week<input id="beta" inputmode="decimal" autocomplete="off"></label>
-<div id="vsEq" class="m" aria-live="polite"></div></div>
-<h3>Table 1. The voltage gain</h3><div class="scroll"><table class="data" id="t1"></table></div>
-<h3>Table 2. The input impedance</h3><div class="scroll"><table class="data" id="t2"></table></div>
-<h3>Table 3. The output impedance</h3><div class="scroll"><table class="data" id="t3"></table></div>
-<h3>Table 4. Voltage gains for various load resistances</h3><div class="scroll"><table class="data" id="t4"></table></div>
-<div id="checks" aria-live="polite"></div>
-<div class="row"><button id="clear">Clear all values</button><button id="print">Print</button></div>
-<p class="msg" id="saved"></p></section>
-
 <section><h2>Step-by-step solution</h2>
 <div class="row" role="tablist" aria-label="Quantity to solve" id="tabs">
 <button role="tab" data-t="av" aria-selected="true" aria-controls="steps">Voltage gain</button>
@@ -125,7 +134,7 @@ footer{margin:50px 0 34px;padding-top:14px;border-top:1px solid var(--line);colo
 <p>The Figure 4 circuit with your β and v<sub>s</sub>. Move the load to see why the follower is needed, and where it stops working.</p>
 <div class="two"><div>
 <svg id="chart" viewBox="0 0 640 372" role="img" aria-label="Voltage gain against load resistance, with and without emitter follower. Your values are in Table 4."></svg>
-<div class="key"><span><i style="background:var(--vout)"></i>With follower</span><span><i style="background:var(--vin)"></i>Without follower</span><span>Lines: theory. Dots: your Table 4 values.</span></div>
+<div class="key"><span><i style="background:var(--vout)"></i>With follower</span><span><i style="background:var(--vin)"></i>Without follower</span><span>Lines: theory. Dots: your measured values.</span></div>
 <div id="tip"></div></div>
 <div><div class="ctl"><label for="cRL"><span>Load R<sub>L</sub></span><output id="cRLo"></output></label><input type="range" id="cRL" min="1" max="4" step="0.01" value="3"></div>
 <div class="row" id="loads"></div>
@@ -141,7 +150,7 @@ footer{margin:50px 0 34px;padding-top:14px;border-top:1px solid var(--line);colo
 const $=id=>document.getElementById(id);
 /* ---------- circuit equations ---------- */
 const VBE=.7,VT=.026,VSAT=.2;
-const LAB={R1:10e3,R2:22e3,RE:1e3,RL:1e3,RG:50,beta:100,VCC:6,vg:1};
+const LAB={R1:10e3,R2:22e3,RE:1e3,RL:1e3,RG:50,beta:323.5,VCC:6,vg:1};
 const par=(...r)=>1/r.reduce((s,x)=>s+1/x,0);
 function solve(c){
   const VBB=c.R2/(c.R1+c.R2)*c.VCC, IE=(VBB-VBE)/c.RE, on=IE>0, VE=on?IE*c.RE:0;
@@ -153,7 +162,7 @@ function solve(c){
   const neg=on?IE*re:0, pos=Math.max(0,c.VCC-VSAT-VE);
   return{VBB,IE,on,VE,rp,re,Av,zb,RB,zin,rs,inner,zout,vin,vout,neg,pos};
 }
-const CE={R1:47e3,R2:22e3,RE:1e3,RC:2200,RE2:1e3,VCC:6,beta:100,vin:1/221};
+const CE={R1:47e3,R2:22e3,RE:1e3,RC:2200,RE2:1e3,VCC:6,beta:323.5,vin:1/221};
 function cascade(RL){
   const c=CE,VBB=c.R2/(c.R1+c.R2)*c.VCC,I1=(VBB-VBE)/c.RE,rp1=VT/I1,VC=c.VCC-I1*c.RC;
   const I2=(VC-VBE)/c.RE2,rp2=VT/I2,re=par(c.RE2,RL),zin2=c.beta*(rp2+re),rc=par(c.RC,zin2);
@@ -166,7 +175,7 @@ const ohm=(x,n=4)=>!isFinite(x)?"∞ Ω":x>=1e3?sig(x/1e3,n)+" kΩ":sig(x,n)+" �
 const short=x=>x>=1e3?+(x/1e3).toPrecision(3)+" kΩ":+x.toPrecision(3)+" Ω";
 const volt=x=>x<1?sig(x*1e3,4)+" mV":sig(x,4)+" V";
 /* ---------- MathML ---------- */
-const NAMES={R1:["R","1"],R2:["R","2"],RE:["R","E"],RL:["R","L"],RG:["R","G"],RC:["R","C"],VBB:["V","BB"],VCC:["V","CC"],VBE:["V","BE"],VC:["V","C"],IE:["I","E"],I1:["I","E1"],I2:["I","E2"],re:["r","e"],AV:["A","V"],A1:["A","1"],A2:["A","2"],zin:["z","in"],zout:["z","out"],zin2:["z","in2"],vin:["v","in"],vout:["v","out"],vin0:["v","in0"],vout0:["v","out0"],vg:["v","g"]};
+const NAMES={R1:["R","1"],R2:["R","2"],RE:["R","E"],RL:["R","L"],RG:["R","G"],RC:["R","C"],VBB:["V","BB"],VCC:["V","CC"],VBE:["V","BE"],VC:["V","C"],IE:["I","E"],I1:["I","E1"],I2:["I","E2"],re:["r","e"],AV:["A","V"],A1:["A","1"],A2:["A","2"],zin:["z","in"],zout:["z","out"],zin2:["z","in2"],vin:["v","in"],vout:["v","out"],vin0:["v","in0"],vout0:["v","out0"],vg:["v","g"],vs:["v","s"]};
 const pr=s=>`<msubsup><mi>r</mi><mi mathvariant="normal">e${s||""}</mi><mo>′</mo></msubsup>`;
 const v=k=>k==="rp"?pr():k==="rp1"?pr(1):k==="rp2"?pr(2):k==="b"?"<mi>β</mi>":k==="R"||k==="P"?`<mi>${k}</mi>`:`<msub><mi>${NAMES[k][0]}</mi><mi mathvariant="normal">${NAMES[k][1]}</mi></msub>`;
 const n=x=>`<mn>${x}</mn>`,u=s=>{const i=s.lastIndexOf(" ");return i<0?n(s):n(s.slice(0,i))+`<mspace width=".2em"/><mi mathvariant="normal">${s.slice(i+1)}</mi>`};
@@ -183,7 +192,7 @@ const CTL={
  RG:["Source R<sub>G</sub>",[10,50,100,220,470,1000,2250,4700,10000],short],
  beta:["β",range(50,700,.5),x=>""+x],
  VCC:["V<sub>CC</sub>",range(3,15,.5),x=>x+" V"],vg:["Source v<sub>g</sub>",range(.1,8,.01),x=>x.toFixed(2)+" Vpp"]};
-let S={...LAB},tab="av",sel="RL";
+let S={...LAB},T="av",sel="RL";
 $("controls").innerHTML=Object.entries(CTL).map(([k,[l,a]])=>`<div class="ctl" id="w-${k}"><label for="c-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="c-${k}" min="0" max="${a.length-1}" step="1"></div>`).join("");
 for(const k in CTL){const i=$("c-"+k);i.oninput=()=>{S[k]=CTL[k][1][+i.value];sel=k;draw()};i.onfocus=()=>{sel=k;mark()}}
 $("reset").onclick=()=>{S={...LAB,...own()};draw()};
@@ -227,8 +236,8 @@ function scope(id,tr){
 }
 /* ---------- solutions ---------- */
 const ma=x=>sig(x*1e3)+" mA";
-function solution(r){
-  const c=S,bias=[
+function solution(r,c=S,tab=T){
+  const bias=[
    [v("VBB")+EQ+fr(v("R2"),v("R1")+PL+v("R2"))+v("VCC")+EQ+fr(u(short(c.R2)),u(short(c.R1))+PL+u(short(c.R2)))+TI+u(c.VCC+" V")+EQ+u(sig(r.VBB)+" V"),"Eq. 8"],
    [v("IE")+EQ+fr(v("VBB")+MI+v("VBE"),v("RE"))+EQ+fr(n(sig(r.VBB))+MI+n("0.7"),u(short(c.RE)))+EQ+u(ma(r.IE)),"Eq. 7"]];
   if(!r.on)return[...bias,[v("IE")+o("≤")+n(0)+`<mspace width=".8em"/><mtext>so the transistor is off and the AC model does not apply</mtext>`,"Raise R₂ or lower R₁"]];
@@ -244,7 +253,7 @@ function solution(r){
    [v("rp")+PL+fr(v("RG")+PA+v("R1")+PA+v("R2"),v("b"))+EQ+n(sig(r.rp))+PL+fr(n(sig(r.rs)),n(c.beta))+EQ+u(ohm(r.inner)),"Looking into the emitter"],
    [v("zout")+EQ+v("RE")+PA+u(ohm(r.inner))+EQ+u(short(c.RE))+PA+u(ohm(r.inner))+EQ+u(ohm(r.zout)),"Eq. 4"]];
 }
-$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$("tabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));list($("steps"),solution(solve(S)))};
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;T=t;[...$("tabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));list($("steps"),solution(solve(S)))};
 /* ---------- virtual measurements ---------- */
 $("meas").innerHTML=[["zi","Input impedance: halve v<sub>in</sub>","R in series with the source",2,5,2.3],["zo","Output impedance: drop v<sub>out</sub> by 5%","R in place of R<sub>L</sub>",0.5,5,4.5]].map(([k,h,l,a,b,x])=>`<div><h3>${h}</h3><div class="ctl" style="padding-left:0;border:0;margin-top:10px"><label for="${k}"><span>${l}</span><output id="${k}R"></output></label><input type="range" id="${k}" min="${a}" max="${b}" step="0.001" value="${x}"></div><div class="meter"><b id="${k}B"></b><u style="left:${k==="zi"?50:95}%"></u></div><div id="${k}V"></div><p class="msg" id="${k}M" aria-live="polite"></p><ol class="steps" id="${k}S"></ol></div>`).join("");
 list($("ziS"),[[fr(v("vin"),v("vin0"))+EQ+fr(v("zin"),v("zin")+PL+v("R"))+EQ+fr(n(1),n(2)),"Voltage divider"],[n(2)+v("zin")+EQ+v("zin")+PL+v("R"),""],[v("zin")+EQ+v("R"),""]]);
@@ -301,52 +310,81 @@ function casc(){
 $("cRL").oninput=casc;
 $("chart").onpointermove=e=>{if(e.pointerType==="mouse"&&!e.buttons)return;const b=$("chart").getBoundingClientRect(),q=1+((e.clientX-b.left)/b.width*640-50)/570*3;$("cRL").value=Math.min(4,Math.max(1,q));casc()};
 $("chart").onpointerdown=e=>$("chart").onpointermove({pointerType:"x",clientX:e.clientX});
-/* ---------- report: every value starts empty and is typed by the student ---------- */
+/* ---------- report: the ID sets v_s; boxes hold simulated values until the student types a reading ---------- */
 const KEY="emitter-follower-lab";
 let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){D={}}
 const num=k=>{const t=String(D[k]??"").trim().replace(",",".");const x=t===""?NaN:Number(t);return x>0&&isFinite(x)?x:NaN};
-const okId=()=>/^\d{2}$/.test(D.sid||""),VS=()=>okId()?900+10*+D.sid:NaN; // mVpp
+const sid=()=>String(D.sid||"").trim(),okId=()=>/^\d{2,}$/.test(sid()),VS=()=>okId()?900+10*+sid().slice(-2):NaN; // mVpp
 function own(){const p={};if(num("beta"))p.beta=num("beta");if(okId())p.vg=VS()/1e3;return p}
 function measuredGains(){return[100,1000,10000].map(R=>[R,num("c"+R)/(VS()/221),num("w"+R)])}
-const box=(k,l)=>`<input data-f="${k}" inputmode="decimal" autocomplete="off" aria-label="${l}">`,out=k=>`<span data-o="${k}"></span>`;
+const box=(k,l)=>`<input data-f="${k}" inputmode="decimal" autocomplete="off" aria-label="${l}"><small data-tag="${k}"></small>`,out=k=>`<span data-o="${k}"></span>`;
 const tbl=(id,h,rows)=>$(id).innerHTML=`<thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(q=>`<tr>${q.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join("")}</tr>`).join("")}</tbody>`;
 const vs="v<sub>s</sub> [mVpp]",ERR="Error";
-tbl("t1",[vs,"v<sub>out</sub> [mVpp]","A<sub>V</sub> theory","A<sub>V</sub> measured",ERR],[[out("vs"),box("vo","Table 1 output voltage in mVpp"),out("avT"),out("avM"),out("avE")]]);
-tbl("t2",[vs,"v<sub>in0</sub> [mVpp]","v<sub>in0</sub>/2 [mVpp]","z<sub>in</sub> theory [kΩ]","z<sub>in</sub> measured [kΩ]",ERR],[[out("vs"),box("vi0","Table 2 v in 0 in mVpp"),box("vih","Table 2 half of v in 0 in mVpp")+`<small>${out("vihT")}</small>`,out("ziT"),box("zi","Table 2 measured input impedance in kilohms"),out("ziE")]]);
+tbl("t1",[vs,"v<sub>out</sub> [mVpp]","A<sub>V</sub> theory","A<sub>V</sub> = v<sub>out</sub>/v<sub>s</sub>",ERR],[[out("vs"),box("vo","Table 1 output voltage in mVpp"),out("avT"),out("avM"),out("avE")]]);
+tbl("t2",[vs,"v<sub>in0</sub> [mVpp]","v<sub>in0</sub>/2 [mVpp]","z<sub>in</sub> theory [kΩ]","z<sub>in</sub> = R [kΩ]",ERR],[[out("vs"),box("vi0","Table 2 v in 0 in mVpp"),box("vih","Table 2 half of v in 0 in mVpp")+`<small>${out("vihT")}</small>`,out("ziT"),box("zi","Table 2 measured input impedance in kilohms"),out("ziE")]]);
 tbl("t3",["R<sub>G</sub>",vs,"v<sub>out0</sub> [mVpp]","0.95v<sub>out0</sub> [mVpp]","R [Ω]","z<sub>out</sub> theory [Ω]","z<sub>out</sub> = R/19 [Ω]",ERR],[50,2250].map(g=>[short(g),out("vs"),box("o"+g,`Table 3 unloaded output, R G ${short(g)}, in mVpp`),box("p"+g,`Table 3 loaded output, R G ${short(g)}, in mVpp`)+`<small>${out("pT"+g)}</small>`,box("r"+g,`Table 3 variable resistance, R G ${short(g)}, in ohms`),out("zT"+g),out("zM"+g),out("zE"+g)]));
-tbl("t4",["R<sub>L</sub>",vs,"v<sub>in</sub> [mVpp]","v<sub>out</sub> [mVpp]","P [µW]","A<sub>V</sub> theory","A<sub>V</sub> measured","A<sub>V</sub> without follower"],[100,1000,10000].map(R=>[short(R),out("vs"),out("vi4"),box("c"+R,`Table 4 output voltage, load ${short(R)}, in mVpp`),out("P"+R),out("cT"+R),out("cM"+R),box("w"+R,`Table 4 gain without follower, load ${short(R)}`)]));
-function report(){
-  const V=VS(),b=num("beta"),has=!isNaN(b),put=(k,x)=>document.querySelectorAll(`[data-o="${k}"]`).forEach(e=>e.textContent=x);
-  const f=(x,d)=>isNaN(x)?"":x.toFixed(d),g=x=>isNaN(x)?"":sig(x),er=(m,t)=>isNaN(m)||isNaN(t)?"":(m>=t?"+":"−")+Math.abs((m-t)/t*100).toFixed(1)+" %";
-  const L=solve({...LAB,beta:has?b:100}),avT=L.Av,chk=[]; // A_V theory does not depend on beta
-  const look=(m,t,l)=>{if(m>0&&t>0&&Math.abs(m/t-1)>.3)chk.push(`<li>${l}: you entered ${sig(m)} mVpp, the equations predict about ${sig(t,3)} mVpp.</li>`)};
-  put("vs",f(V,0));put("avT",isNaN(V)?"":f(avT,3));put("avM",f(num("vo")/V,3));put("avE",er(num("vo")/V,avT));look(num("vo"),V*avT,"Table 1, v<sub>out</sub>");
-  put("vihT",num("vi0")?"target "+g(num("vi0")/2):"");
-  const zi=has?L.zin/1e3:NaN;put("ziT",f(zi,3));put("ziE",er(num("zi"),zi));
-  for(const G of[50,2250]){
-    const c=has?solve({...LAB,beta:b,RG:G,RL:1e12,vg:V/1e3}):null,t=c?c.zout:NaN,m=num("r"+G)/19;
-    put("pT"+G,num("o"+G)?"target "+g(.95*num("o"+G)):"");put("zT"+G,f(t,3));put("zM"+G,f(m,3));put("zE"+G,er(m,t));
-    if(c)look(num("o"+G),c.vout*1e3,`Table 3, v<sub>out0</sub> with R<sub>G</sub> = ${short(G)}`);
-  }
-  CE.beta=has?b:100;CE.vin=(isNaN(V)?1000:V)/1e3/221;put("vi4",f(V/221,3));
-  for(const R of[100,1000,10000]){const m=num("c"+R),c=cascade(R);put("P"+R,g(m*m/8/R));put("cT"+R,has?sig(c.A):"");put("cM"+R,g(m/(V/221)));if(has)look(m,c.vout*1e3,`Table 4, v<sub>out</sub> at ${short(R)}`)}
-  $("checks").innerHTML=chk.length?`<div class="note"><h3>Check these readings</h3><ul>${chk.join("")}</ul></div>`:"";
-  $("vsEq").innerHTML=okId()?M("<msub><mi>v</mi><mi>s</mi></msub>"+EQ+n("0.90")+PL+fr(n(D.sid),n(100))+EQ+u((V/1e3).toFixed(2)+" Vpp")):"Enter two digits, such as 05, to set v<sub>s</sub>.";
-  const w=[okId()?"":"v<sub>s</sub> = 1.00 Vpp",has?"":"β = 100"].filter(Boolean);
-  $("using").innerHTML=w.length?`Using example ${w.join(" and ")} until you enter yours in <a href="#report">Your report values</a>.`:"Using your v<sub>s</sub> and β.";
+tbl("t4",["R<sub>L</sub>",vs,"v<sub>in</sub> [mVpp]","v<sub>out</sub> [mVpp]","P [µW]","A<sub>V</sub> theory","A<sub>V</sub> = v<sub>out</sub>/v<sub>in</sub>","A<sub>V</sub> without follower"],[100,1000,10000].map(R=>[short(R),out("vs"),out("vi4"),box("c"+R,`Table 4 output voltage, load ${short(R)}, in mVpp`),out("P"+R),out("cT"+R),out("cM"+R),box("w"+R,`Table 4 gain without follower, load ${short(R)}`)]));
+const ROWS=[100,1000,10000],G2=[50,2250];
+const clipPP=(pp,c)=>Math.min(pp/2,c.neg)+Math.min(pp/2,c.pos);
+let SIM={};
+function simulate(V){ // V in mVpp. Same equations as the theory, plus estimated clipping
+  const b=num("beta")||LAB.beta,base={...LAB,beta:b},L=solve(base),m={vo:V*L.Av,vi0:V,zi:L.zin/1e3};
+  m.vih=(num("vi0")||V)/2;
+  for(const g of G2){const c=solve({...base,RG:g,RL:1e12,vg:V/1e3});m["o"+g]=c.vout*1e3;m["p"+g]=.95*(num("o"+g)||m["o"+g]);m["r"+g]=19*solve({...base,RG:g}).zout}
+  for(const R of ROWS){const c=cascade(R);m["c"+R]=clipPP(c.vout,c)*1e3;m["w"+R]=c.bare}
+  for(const k in m)m[k]=+m[k].toPrecision(4);
+  return m;
 }
+const val=k=>num(k)||SIM[k],src=k=>num(k)?"measured":"simulated";
+const pct=(m,t)=>{const e=(m-t)/t*100;return(Math.abs(e)<.05?"0.0":(e>0?"+":"−")+Math.abs(e).toFixed(1))+" %"};
+const errEq=(m,t,l)=>[`<mtext>Error</mtext>`+EQ+fr(n(sig(m))+MI+n(sig(t)),n(sig(t)))+TI+n(100)+EQ+u(pct(m,t)),l];
+function report(){
+  const V=VS(),ok=okId(),b=num("beta")||LAB.beta;
+  CE.beta=b;CE.vin=(ok?V:1000)/1e3/221;
+  $("sheet").hidden=!ok;
+  $("vsEq").innerHTML=ok?M(v("vs")+EQ+n("0.90")+PL+fr(n(sid().slice(-2)),n(100))+EQ+u((V/1e3).toFixed(2)+" Vpp")):sid()?"Use digits only, at least two.":"Enter your ID to fill in the whole report.";
+  $("betaTag").textContent=num("beta")?"":"From the example report. Change it if yours is different.";
+  if(!ok){SIM={};return}
+  SIM=simulate(V);
+  const put=(k,x)=>document.querySelectorAll(`[data-o="${k}"]`).forEach(e=>e.textContent=x);
+  document.querySelectorAll("[data-tag]").forEach(e=>{const real=!!num(e.dataset.tag);e.textContent=real?"Measured":"Simulated";e.className=real?"real":""});
+  const base={...LAB,beta:b},L=solve(base),L2=solve({...base,RG:2250}),chk=[],sup=(m)=>`<msup>${pa(m)}<mn>2</mn></msup>`;
+  const look=(k,t,l)=>{const m=num(k);if(m&&Math.abs(m/t-1)>.3)chk.push(`<li>${l}: you entered ${sig(m)} mVpp, the equations predict about ${sig(t,3)} mVpp.</li>`)};
+  put("vs",V.toFixed(0));
+  const av=val("vo")/V;put("avT",L.Av.toFixed(3));put("avM",av.toFixed(3));put("avE",pct(av,L.Av));look("vo",V*L.Av,"Table 1, v<sub>out</sub>");
+  list($("p1"),[...solution(L,base,"av"),[v("AV")+EQ+fr(v("vout"),v("vs"))+EQ+fr(n(sig(val("vo"))),n(V))+EQ+n(sig(av)),"v<sub>out</sub> "+src("vo")],errEq(av,L.Av,"")]);
+  $("n1").innerHTML=`r<sub>e</sub> = 500 Ω is much larger than r<sub>e</sub>′ = ${sig(L.rp,3)} Ω, so the gain is close to 1. The ${src("vo")} gain is ${sig(av,3)}; theory gives ${sig(L.Av,3)}.`;
+  const zt=L.zin/1e3,zi=val("zi");put("ziT",zt.toFixed(3));put("ziE",pct(zi,zt));put("vihT",num("vih")?"target "+sig(val("vi0")/2):"");
+  list($("p2"),[...solution(L,base,"zin").slice(-3),errEq(zi,zt,"z<sub>in</sub> "+src("zi"))]);
+  $("n2").innerHTML=`Looking into the base gives ${ohm(L.zb,3)}, so R<sub>1</sub> ∥ R<sub>2</sub> = 6.875 kΩ sets most of z<sub>in</sub>. The ${src("zi")} value is ${sig(zi,3)} kΩ; theory gives ${sig(zt,3)} kΩ.`;
+  const zm={},p3=[];
+  for(const g of G2){const q=g===50?L:L2,k="r"+g;zm[g]=val(k)/19;put("pT"+g,num("p"+g)?"target "+sig(.95*val("o"+g)):"");put("zT"+g,q.zout.toFixed(3));put("zM"+g,zm[g].toFixed(3));put("zE"+g,pct(zm[g],q.zout));
+    look("o"+g,solve({...base,RG:g,RL:1e12,vg:V/1e3}).vout*1e3,`Table 3, v<sub>out0</sub> with R<sub>G</sub> = ${short(g)}`);
+    p3.push(...solution(q,{...base,RG:g},"zout").slice(-3),[v("zout")+EQ+fr(v("R"),n(19))+EQ+fr(n(sig(val(k))),n(19))+EQ+u(sig(zm[g])+" Ω"),`R<sub>G</sub> = ${short(g)}, R ${src(k)}`],errEq(zm[g],q.zout,""))}
+  list($("p3"),p3);
+  $("n3").innerHTML=`R<sub>G</sub> grows 45 times, but z<sub>out</sub> only goes from ${sig(zm[50],3)} Ω (${src("r50")}) to ${sig(zm[2250],3)} Ω (${src("r2250")}), because R<sub>G</sub> is divided by β. This is impedance conversion.`;
+  const vin=V/221,A={},cl=[],p4=[[v("vin")+EQ+fr(v("vs"),n(221))+EQ+fr(n(V),n(221))+EQ+u(sig(vin)+" mVpp"),""]];put("vi4",vin.toFixed(3));
+  for(const R of ROWS){const k="c"+R,m=val(k),c=cascade(R),P=m*m/8/R;A[R]=m/vin;put("P"+R,sig(P));put("cT"+R,sig(c.A));put("cM"+R,sig(A[R]));look(k,clipPP(c.vout,c)*1e3,`Table 4, v<sub>out</sub> at ${short(R)}`);
+    if(c.vout/2>c.neg)cl.push(R);
+    p4.push([v("AV")+EQ+fr(v("vout"),v("vin"))+EQ+fr(n(sig(m)),n(sig(vin)))+EQ+n(sig(A[R])),`R<sub>L</sub> = ${short(R)}, v<sub>out</sub> ${src(k)}`],[v("P")+EQ+fr(`<msubsup><mi>v</mi><mi mathvariant="normal">out</mi><mn>2</mn></msubsup>`,n(8)+v("RL"))+EQ+fr(sup(u(sig(m)+" mV")),n(8)+TI+u(short(R)))+EQ+u(sig(P)+" µW"),""])}
+  list($("p4"),p4);
+  $("n4").innerHTML=`From 10 kΩ down to 100 Ω, the gain with the follower goes from ${sig(A[10000],3)} to ${sig(A[100],3)}. Without it, the gain goes from ${sig(val("w10000"),3)} to ${sig(val("w100"),3)}.`+(cl.length?` <strong>At your v<sub>s</sub>, expect clipping with R<sub>L</sub> = ${cl.map(short).join(", ")}</strong>. The simulated v<sub>out</sub> there is an estimate.`:"");
+  $("checks").innerHTML=chk.length?`<div class="note"><h3>Check these readings</h3><ul>${chk.join("")}</ul></div>`:"";
+}
+function fill(skip){boxes.forEach(e=>{if(e===skip||e.id==="sid")return;const k=keyOf(e);e.value=num(k)?D[k]:k==="beta"?LAB.beta:SIM[k]??"";e.removeAttribute("aria-invalid")})}
 const boxes=[$("sid"),$("beta"),...document.querySelectorAll("[data-f]")],keyOf=e=>e.dataset.f||e.id;
 boxes.forEach((e,i)=>{
-  e.value=D[keyOf(e)]||"";
+  if(e.id==="sid")e.value=sid();
+  e.onfocus=()=>{if(e.id!=="sid")e.select()};e.onblur=()=>fill();
   e.oninput=()=>{const k=keyOf(e);D[k]=e.value;const bad=e.value.trim()!==""&&(k==="sid"?!okId():isNaN(num(k)));e.setAttribute("aria-invalid",bad);
     let ok=1;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(x){ok=0}
-    $("saved").textContent=bad?(k==="sid"?"Use exactly two digits.":"Use a number greater than 0."):ok?"Saved in this browser only.":"This browser cannot save values. Print before you close the page.";
-    report();if(k==="sid"||k==="beta"){S={...S,beta:LAB.beta,vg:LAB.vg,...own()};draw()}casc()};
+    $("saved").textContent=bad?(k==="sid"?"":"Use a number greater than 0."):ok?"Saved in this browser only.":"This browser cannot save values. Print before you close the page.";
+    report();fill(e);if(k==="sid"||k==="beta"){S={...S,beta:LAB.beta,vg:LAB.vg,...own()};draw()}casc()};
   e.onkeydown=x=>{if(x.key==="Enter"){x.preventDefault();(boxes[i+1]||$("print")).focus()}};
 });
-$("clear").onclick=()=>{if(!confirm("Clear every value you entered?"))return;D={};try{localStorage.removeItem(KEY)}catch(e){}boxes.forEach(e=>{e.value="";e.removeAttribute("aria-invalid")});$("saved").textContent="Cleared.";report();S={...LAB};draw();casc();$("sid").focus()};
+$("clear").onclick=()=>{if(!confirm("Clear your ID and every measurement?"))return;D={};try{localStorage.removeItem(KEY)}catch(e){}boxes.forEach(e=>{e.value="";e.removeAttribute("aria-invalid")});$("saved").textContent="";report();fill();S={...LAB};draw();casc();$("sid").focus()};
 $("print").onclick=()=>print();
-S={...LAB,...own()};report();
+S={...LAB,...own()};report();fill();
 draw();casc();
 </script>
 </body>
